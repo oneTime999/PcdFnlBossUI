@@ -3903,11 +3903,10 @@ __loaders["src/Elements/Input.lua"] = function(script, require)
     	end
     
     	if Input.Finished then
-    		AddSignal(Box.FocusLost, function(enter)
-    			if not enter then
-    				return
+    		AddSignal(Box.FocusLost, function()
+    			if Box.Text ~= Input.Value then
+    				Input:SetValue(Box.Text)
     			end
-    			Input:SetValue(Box.Text)
     		end)
     	else
     		AddSignal(Box:GetPropertyChangedSignal("Text"), function()
