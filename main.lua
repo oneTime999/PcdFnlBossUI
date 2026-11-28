@@ -6569,6 +6569,14 @@ __loaders["Addons/SaveManager.lua"] = function(script, require)
     		local AutoloadButton
     		AutoloadButton = section:AddButton({Title = "Set as autoload", Description = "Current autoload config: none", Callback = function()
     			local name = SaveManager.Options.SaveManager_ConfigList.Value
+    			if not name or not self.FileSystemAvailable then
+    				return self.Library:Notify({
+    					Title = "Interface",
+    					Content = "Config loader",
+    					SubContent = "Select a config first",
+    					Duration = 7
+    				})
+    			end
     			writefile(self.Folder .. "/settings/autoload.txt", name)
     			AutoloadButton:SetDesc("Current autoload config: " .. name)
     			self.Library:Notify({
@@ -6579,7 +6587,7 @@ __loaders["Addons/SaveManager.lua"] = function(script, require)
     			})
     		end})
     
-    		if isfile(self.Folder .. "/settings/autoload.txt") then
+    		if self.FileSystemAvailable and isfile(self.Folder .. "/settings/autoload.txt") then
     			local name = readfile(self.Folder .. "/settings/autoload.txt")
     			AutoloadButton:SetDesc("Current autoload config: " .. name)
     		end
