@@ -126,6 +126,7 @@ local __n24 = __newNode("Keybind", "ModuleScript", __n19, "src/Elements/Keybind.
 local __n25 = __newNode("Paragraph", "ModuleScript", __n19, "src/Elements/Paragraph.lua")
 local __n26 = __newNode("Slider", "ModuleScript", __n19, "src/Elements/Slider.lua")
 local __n27 = __newNode("Toggle", "ModuleScript", __n19, "src/Elements/Toggle.lua")
+local __n27b = __newNode("PriorityList", "ModuleScript", __n19, "src/Elements/PriorityList.lua")
 local __n28 = __newNode("Icons", "ModuleScript", __n1, "src/Icons.lua")
 local __n29 = __newNode("Packages", "Folder", __n1, nil)
 local __n30 = __newNode("Flipper", "ModuleScript", __n29, "src/Packages/Flipper/init.lua")
@@ -4386,6 +4387,174 @@ __loaders["src/Elements/Slider.lua"] = function(script, require)
     return Element
 end
 
+-- module: src/Elements/PriorityList.lua
+__loaders["src/Elements/PriorityList.lua"] = function(script, require)
+    local Root = script.Parent.Parent
+    local Creator = require(Root.Creator)
+
+    local New = Creator.New
+    local Components = Root.Components
+
+    local Element = {}
+    Element.__index = Element
+    Element.__type = "PriorityList"
+
+    local ROW_HEIGHT = 28
+
+    function Element:New(Idx, Config)
+    	local Library = self.Library
+    	assert(Config.Title, "PriorityList - Missing Title")
+
+    	local List = {
+    		Value = {},
+    		Callback = Config.Callback or function(Value) end,
+    		Type = "PriorityList",
+    	}
+
+    	local ListFrame = require(Components.Element)(Config.Title, Config.Description, self.Container, false)
+    	List.SetTitle = ListFrame.SetTitle
+    	List.SetDesc = ListFrame.SetDesc
+
+    	local Rows = New("Frame", {
+    		BackgroundTransparency = 1,
+    		Size = UDim2.new(1, 0, 0, 0),
+    		AutomaticSize = Enum.AutomaticSize.Y,
+    		LayoutOrder = 10,
+    		Parent = ListFrame.LabelHolder,
+    	}, {
+    		New("UIListLayout", {
+    			Padding = UDim.new(0, 4),
+    			SortOrder = Enum.SortOrder.LayoutOrder,
+    		}),
+    		New("UIPadding", {
+    			PaddingTop = UDim.new(0, 8),
+    		}),
+    	})
+
+    	local function arrowButton(icon, fallback, xOffset, parent)
+    		local image = Library:GetIcon(icon)
+    		local button = New(image and "ImageButton" or "TextButton", {
+    			AnchorPoint = Vector2.new(1, 0.5),
+    			Position = UDim2.new(1, xOffset, 0.5, 0),
+    			Size = UDim2.fromOffset(24, 22),
+    			BackgroundTransparency = 0.85,
+    			BackgroundColor3 = Color3.fromRGB(130, 130, 130),
+    			AutoButtonColor = true,
+    			Parent = parent,
+    			ThemeTag = {
+    				BackgroundColor3 = "Element",
+    			},
+    		}, {
+    			New("UICorner", { CornerRadius = UDim.new(0, 4) }),
+    		})
+    		if image then
+    			button.Image = image
+    			button.ScaleType = Enum.ScaleType.Fit
+    			Creator.AddThemeObject(button, { ImageColor3 = "Text" })
+    		else
+    			button.Text = fallback
+    			button.TextSize = 14
+    			button.FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
+    			Creator.AddThemeObject(button, { TextColor3 = "Text" })
+    		end
+    		return button
+    	end
+
+    	local function move(index, delta)
+    		local target = math.clamp(index + delta, 1, #List.Value)
+    		if target == index then
+    			return
+    		end
+    		local newList = table.clone(List.Value)
+    		local item = table.remove(newList, index)
+    		table.insert(newList, target, item)
+    		List:SetValue(newList)
+    	end
+
+    	local function render()
+    		for _, child in ipairs(Rows:GetChildren()) do
+    			if child:IsA("GuiObject") then
+    				child:Destroy()
+    			end
+    		end
+
+    		for index, item in ipairs(List.Value) do
+    			local row = New("Frame", {
+    				Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
+    				BackgroundTransparency = 0.9,
+    				BackgroundColor3 = Color3.fromRGB(130, 130, 130),
+    				LayoutOrder = index,
+    				Parent = Rows,
+    				ThemeTag = {
+    					BackgroundColor3 = "Element",
+    				},
+    			}, {
+    				New("UICorner", { CornerRadius = UDim.new(0, 4) }),
+    				New("TextLabel", {
+    					BackgroundTransparency = 1,
+    					Position = UDim2.fromOffset(8, 0),
+    					Size = UDim2.new(1, -72, 1, 0),
+    					FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Medium),
+    					Text = index .. ".  " .. tostring(item),
+    					TextSize = 12,
+    					TextTruncate = Enum.TextTruncate.AtEnd,
+    					TextXAlignment = Enum.TextXAlignment.Left,
+    					ThemeTag = {
+    						TextColor3 = "Text",
+    					},
+    				}),
+    			})
+
+    			local up = arrowButton("chevron-up", "^", -32, row)
+    			local down = arrowButton("chevron-down", "v", -4, row)
+    			up.Active = index > 1
+    			down.Active = index < #List.Value
+    			up.BackgroundTransparency = index > 1 and 0.85 or 0.97
+    			down.BackgroundTransparency = index < #List.Value and 0.85 or 0.97
+
+    			Creator.AddSignal(up.Activated, function()
+    				move(index, -1)
+    			end)
+    			Creator.AddSignal(down.Activated, function()
+    				move(index, 1)
+    			end)
+    		end
+    	end
+
+    	function List:SetValue(Value)
+    		if type(Value) ~= "table" then
+    			return
+    		end
+    		local clean = {}
+    		for _, item in ipairs(Value) do
+    			table.insert(clean, item)
+    		end
+    		List.Value = clean
+    		render()
+    		Library:SafeCallback(List.Callback, List.Value)
+    		Library:SafeCallback(List.Changed, List.Value)
+    	end
+
+    	function List:OnChanged(Func)
+    		List.Changed = Func
+    		Func(List.Value)
+    	end
+
+    	function List:Destroy()
+    		ListFrame:Destroy()
+    		Library.Options[Idx] = nil
+    	end
+
+    	List.Value = table.clone(Config.Default or {})
+    	render()
+
+    	Library.Options[Idx] = List
+    	return List
+    end
+
+    return Element
+end
+
 -- module: src/Elements/Toggle.lua
 __loaders["src/Elements/Toggle.lua"] = function(script, require)
     local TweenService = game:GetService("TweenService")
@@ -6323,6 +6492,17 @@ __loaders["Addons/SaveManager.lua"] = function(script, require)
     			end,
     		},
     
+    		PriorityList = {
+    			Save = function(idx, object)
+    				return { type = "PriorityList", idx = idx, value = object.Value }
+    			end,
+    			Load = function(idx, data)
+    				if SaveManager.Options[idx] and type(data.value) == "table" then
+    					SaveManager.Options[idx]:SetValue(data.value)
+    				end
+    			end,
+    		},
+
     		Input = {
     			Save = function(idx, object)
     				return { type = "Input", idx = idx, text = object.Value }
