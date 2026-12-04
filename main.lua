@@ -4495,7 +4495,7 @@ __loaders["src/Elements/PriorityList.lua"] = function(script, require)
     					Position = UDim2.fromOffset(8, 0),
     					Size = UDim2.new(1, -72, 1, 0),
     					FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Medium),
-    					Text = index .. ".  " .. tostring(item),
+    					Text = index .. ".  " .. (Config.Format and Config.Format(item) or tostring(item)),
     					TextSize = 12,
     					TextTruncate = Enum.TextTruncate.AtEnd,
     					TextXAlignment = Enum.TextXAlignment.Left,
@@ -6320,7 +6320,7 @@ __loaders["Addons/InterfaceManager.lua"] = function(script, require)
         InterfaceManager.Settings = {
             Theme = "Dark",
             Acrylic = true,
-            Transparency = true,
+            Transparency = false,
             MenuKeybind = "LeftControl"
         }
     
