@@ -142,6 +142,7 @@ local __n39 = __newNode("Themes", "ModuleScript", __n1, "src/Themes/init.lua")
 local __n40 = __newNode("Amethyst", "ModuleScript", __n39, "src/Themes/Amethyst.lua")
 local __n41 = __newNode("Aqua", "ModuleScript", __n39, "src/Themes/Aqua.lua")
 local __n42 = __newNode("Dark", "ModuleScript", __n39, "src/Themes/Dark.lua")
+local __n42b = __newNode("Slow", "ModuleScript", __n39, "src/Themes/Slow.lua")
 local __n43 = __newNode("Darker", "ModuleScript", __n39, "src/Themes/Darker.lua")
 local __n44 = __newNode("Light", "ModuleScript", __n39, "src/Themes/Light.lua")
 local __n45 = __newNode("Rose", "ModuleScript", __n39, "src/Themes/Rose.lua")
@@ -6004,6 +6005,7 @@ end
 __loaders["src/Themes/init.lua"] = function(script, require)
     local Themes = {
     	Names = {
+    		"Slow",
     		"Dark",
     		"Darker",
     		"Light",
@@ -6171,6 +6173,57 @@ __loaders["src/Themes/Dark.lua"] = function(script, require)
     	SubText = Color3.fromRGB(170, 170, 170),
     	Hover = Color3.fromRGB(120, 120, 120),
     	HoverChange = 0.07,
+    }
+end
+
+-- module: src/Themes/Slow.lua
+__loaders["src/Themes/Slow.lua"] = function(script, require)
+    return {
+    	Name = "Slow",
+    	Accent = Color3.fromRGB(139, 124, 246),
+
+    	AcrylicMain = Color3.fromRGB(22, 22, 28),
+    	AcrylicBorder = Color3.fromRGB(55, 55, 70),
+    	AcrylicGradient = ColorSequence.new(Color3.fromRGB(24, 24, 32), Color3.fromRGB(16, 16, 22)),
+    	AcrylicNoise = 0.94,
+
+    	TitleBarLine = Color3.fromRGB(50, 50, 64),
+    	Tab = Color3.fromRGB(110, 110, 135),
+
+    	Element = Color3.fromRGB(70, 70, 90),
+    	ElementBorder = Color3.fromRGB(20, 20, 26),
+    	InElementBorder = Color3.fromRGB(60, 60, 78),
+    	ElementTransparency = 0.84,
+
+    	ToggleSlider = Color3.fromRGB(120, 120, 145),
+    	ToggleToggled = Color3.fromRGB(10, 10, 14),
+
+    	SliderRail = Color3.fromRGB(110, 110, 135),
+
+    	DropdownFrame = Color3.fromRGB(130, 130, 155),
+    	DropdownHolder = Color3.fromRGB(26, 26, 34),
+    	DropdownBorder = Color3.fromRGB(18, 18, 24),
+    	DropdownOption = Color3.fromRGB(110, 110, 135),
+
+    	Keybind = Color3.fromRGB(110, 110, 135),
+
+    	Input = Color3.fromRGB(130, 130, 155),
+    	InputFocused = Color3.fromRGB(12, 12, 16),
+    	InputIndicator = Color3.fromRGB(150, 140, 240),
+
+    	Dialog = Color3.fromRGB(28, 28, 36),
+    	DialogHolder = Color3.fromRGB(22, 22, 28),
+    	DialogHolderLine = Color3.fromRGB(18, 18, 24),
+    	DialogButton = Color3.fromRGB(32, 32, 42),
+    	DialogButtonBorder = Color3.fromRGB(60, 60, 78),
+    	DialogBorder = Color3.fromRGB(55, 55, 70),
+    	DialogInput = Color3.fromRGB(38, 38, 50),
+    	DialogInputLine = Color3.fromRGB(139, 124, 246),
+
+    	Text = Color3.fromRGB(236, 236, 244),
+    	SubText = Color3.fromRGB(160, 160, 180),
+    	Hover = Color3.fromRGB(110, 110, 135),
+    	HoverChange = 0.06,
     }
 end
 
