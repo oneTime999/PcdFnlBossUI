@@ -3507,8 +3507,8 @@ __loaders["src/Elements/Dropdown.lua"] = function(script, require)
     
     	local function RecalculateListSize()
     		local Viewport = Camera.ViewportSize
-    		local DesiredHeight = #Dropdown.Values > 10 and 392 or (DropdownListLayout.AbsoluteContentSize.Y + 10)
-    		local MaxHeight = math.max(120, Viewport.Y - 24)
+    		local DesiredHeight = DropdownListLayout.AbsoluteContentSize.Y + 10
+    		local MaxHeight = math.clamp(math.floor(Viewport.Y * 0.45), 120, 260)
     		local Width = math.clamp(ListSizeX, 170, math.max(170, Viewport.X - 16))
     		DropdownHolderCanvas.Size = UDim2.fromOffset(Width, math.min(DesiredHeight, MaxHeight))
     	end
