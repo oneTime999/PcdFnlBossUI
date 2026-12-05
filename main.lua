@@ -299,8 +299,10 @@ __loaders["src/init.lua"] = function(script, require)
             Title = Config.Title,
             SubTitle = Config.SubTitle or "",
             TabWidth = Config.TabWidth or 160,
+            Logo = Config.Logo,
         })
     
+        Library.AccentTabs = Config.AccentTabs == true
         Library.Window = Window
         Library:SetTheme(Library.Theme)
     
@@ -1467,6 +1469,7 @@ __loaders["src/Components/Tab.lua"] = function(script, require)
     			},
     		}),
     		New("ImageLabel", {
+    			Name = "TabIcon",
     			AnchorPoint = Vector2.new(0, 0.5),
     			Size = UDim2.fromOffset(16, 16),
     			Position = UDim2.new(0, 8, 0.5, 0),
@@ -1477,6 +1480,7 @@ __loaders["src/Components/Tab.lua"] = function(script, require)
     			},
     		}),
     	})
+    	Tab.IconLabel = Tab.Frame:FindFirstChild("TabIcon")
     
     	local ContainerLayout = New("UIListLayout", {
     		Padding = UDim.new(0, 5),
@@ -1561,6 +1565,15 @@ __loaders["src/Components/Tab.lua"] = function(script, require)
     	end
     	TabModule.Tabs[Tab].SetTransparency(0.89)
     	TabModule.Tabs[Tab].Selected = true
+
+    	local Library = require(Root)
+    	if Library.AccentTabs then
+    		for Index, TabObject in next, TabModule.Tabs do
+    			if TabObject.IconLabel and Creator.Registry[TabObject.IconLabel] then
+    				Creator.OverrideTag(TabObject.IconLabel, { ImageColor3 = Index == Tab and "Accent" or "Text" })
+    			end
+    		end
+    	end
     
     	Window.TabDisplay.Text = TabModule.Tabs[Tab].Name
     	Window.SelectorPosMotor:setGoal(Spring(TabModule:GetCurrentTabPos(), { frequency = 6 }))
@@ -1798,10 +1811,20 @@ __loaders["src/Components/TitleBar.lua"] = function(script, require)
                 BackgroundTransparency = 1,
             }, {
                 New("UIListLayout", {
-                    Padding = UDim.new(0, 5),
+                    Padding = UDim.new(0, Config.Logo and 7 or 5),
                     FillDirection = Enum.FillDirection.Horizontal,
                     SortOrder = Enum.SortOrder.LayoutOrder,
+                    VerticalAlignment = Enum.VerticalAlignment.Center,
                 }),
+                Config.Logo and New("ImageLabel", {
+                    Image = Config.Logo,
+                    Size = UDim2.fromOffset(22, 22),
+                    BackgroundTransparency = 1,
+                    LayoutOrder = -1,
+                    ScaleType = Enum.ScaleType.Crop,
+                }, {
+                    New("UICorner", { CornerRadius = UDim.new(1, 0) }),
+                }) or nil,
                 New("TextLabel", {
                     RichText = true,
                     Text = Config.Title,
@@ -2048,6 +2071,7 @@ __loaders["src/Components/Window.lua"] = function(script, require)
             SubTitle = Config.SubTitle,
             Parent = Window.Root,
             Window = Window,
+            Logo = Config.Logo,
         })
     
         if Library.UseAcrylic then
@@ -4496,7 +4520,19 @@ __loaders["src/Elements/PriorityList.lua"] = function(script, require)
     					Position = UDim2.fromOffset(8, 0),
     					Size = UDim2.new(1, -72, 1, 0),
     					FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Medium),
-    					Text = index .. ".  " .. (Config.Format and Config.Format(item) or tostring(item)),
+    					RichText = true,
+    					Text = (function()
+    						local label = Config.Format and Config.Format(item) or tostring(item)
+    						if Library.AccentTabs then
+    							local ok, accent = pcall(function()
+    								return require(Root.Themes)[Library.Theme].Accent
+    							end)
+    							if ok and accent then
+    								return string.format('<font color="#%s"><b>%d</b></font>   %s', accent:ToHex(), index, label)
+    							end
+    						end
+    						return index .. ".  " .. label
+    					end)(),
     					TextSize = 12,
     					TextTruncate = Enum.TextTruncate.AtEnd,
     					TextXAlignment = Enum.TextXAlignment.Left,
