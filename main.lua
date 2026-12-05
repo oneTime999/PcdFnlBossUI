@@ -1449,7 +1449,7 @@ __loaders["src/Components/Tab.lua"] = function(script, require)
     		}),
     		New("TextLabel", {
     			AnchorPoint = Vector2.new(0, 0.5),
-    			Position = Icon and UDim2.new(0, 30, 0.5, 0) or UDim2.new(0, 12, 0.5, 0),
+    			Position = Icon and UDim2.new(0, 38, 0.5, 0) or UDim2.new(0, 18, 0.5, 0),
     			Text = Title,
     			RichText = true,
     			TextColor3 = Color3.fromRGB(255, 255, 255),
@@ -1472,7 +1472,7 @@ __loaders["src/Components/Tab.lua"] = function(script, require)
     			Name = "TabIcon",
     			AnchorPoint = Vector2.new(0, 0.5),
     			Size = UDim2.fromOffset(16, 16),
-    			Position = UDim2.new(0, 8, 0.5, 0),
+    			Position = UDim2.new(0, 14, 0.5, 0),
     			BackgroundTransparency = 1,
     			Image = Icon and Icon or nil,
     			ThemeTag = {
@@ -1973,10 +1973,11 @@ __loaders["src/Components/Window.lua"] = function(script, require)
     
         Window.TabWidth = CalculateTabWidth(Window.Size.X.Offset)
     
+        local TabHalfHeight = (IsTouch and 40 or 34) / 2
         local Selector = New("Frame", {
-            Size = UDim2.fromOffset(4, 0),
+            Size = UDim2.fromOffset(3, 0),
             BackgroundColor3 = Color3.fromRGB(76, 194, 255),
-            Position = UDim2.fromOffset(0, 17),
+            Position = UDim2.fromOffset(5, TabHalfHeight),
             AnchorPoint = Vector2.new(0, 0.5),
             ThemeTag = {
                 BackgroundColor3 = "Accent",
@@ -2244,7 +2245,7 @@ __loaders["src/Components/Window.lua"] = function(script, require)
         local LastValue = 0
         local LastTime = 0
         Window.SelectorPosMotor:onStep(function(Value)
-            Selector.Position = UDim2.new(0, 0, 0, Value + 17)
+            Selector.Position = UDim2.new(0, 5, 0, Value + TabHalfHeight)
             local Now = tick()
             local DeltaTime = math.max(1 / 240, Now - LastTime)
     
@@ -2256,7 +2257,7 @@ __loaders["src/Components/Window.lua"] = function(script, require)
         end)
     
         Window.SelectorSizeMotor:onStep(function(Value)
-            Selector.Size = UDim2.new(0, 4, 0, Value)
+            Selector.Size = UDim2.new(0, 3, 0, Value)
         end)
     
         Window.ContainerBackMotor:onStep(function(Value)
